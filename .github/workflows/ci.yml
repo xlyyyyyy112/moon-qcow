@@ -5,8 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-env:
-  MOONBIT_INSTALL_VERSION: '0.10.19+bee578715'
 jobs:
   core:
     strategy:
@@ -31,7 +29,7 @@ jobs:
       - name: Install MoonBit (Unix)
         if: runner.os != 'Windows'
         run: |
-          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- "$MOONBIT_INSTALL_VERSION"
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Install MoonBit (Windows)
         if: runner.os == 'Windows'
