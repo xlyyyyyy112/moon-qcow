@@ -211,6 +211,37 @@ test "extended L2 allocation zero and fallthrough" {
 }
 
 ///|
+test "extended L2 tail needs only allocated subclusters and supports backup cursor" {
+  let cluster = 16384
+  let data = fixture(bits=14)
+  let tail = 5 * cluster + 512
+  put(data, 72, 8, 16UL)
+  put(data, 4 * cluster + 8, 8, 1UL | (2UL << 32))
+  let image = open(Bytes::from_array(data[:tail]))
+  let expected = Bytes::from_array(data[5 * cluster:tail])
+  assert_eq(image.read_at(0UL, 512), expected)
+  assert_eq(image.read_at(512UL, 8), Bytes::make(8, b'\x00'))
+  assert_true(image.check_refcounts().ok())
+  let cursor = image.backup_cursor(
+    BackupPlan::new(image.virtual_size(), [{ offset: 0UL, length: 512UL, }]),
+    chunk_size=231,
+  )
+  let copied : Array[Byte] = []
+  let progress = cursor.step(4, (offset, bytes) => {
+    if offset != copied.length().to_uint64() {
+      raise Invalid("unexpected backup offset")
+    }
+    for byte in bytes {
+      copied.push(byte)
+    }
+  })
+  assert_true(progress.complete)
+  assert_eq(Bytes::from_array(copied), expected)
+  let short = open(Bytes::from_array(data[:tail - 1]))
+  assert_true(fails(() => ignore(short.read_at(0UL, 512))))
+}
+
+///|
 test "compressed raw DEFLATE roundtrip and output limit" {
   let data = fixture()
   let payload = Bytes::make(512, b'Q')

@@ -8,12 +8,14 @@
 
 本项目的只读兼容目标、加密/外部数据文件/zstd 镜像的处理方式和拒绝条件见[只读兼容范围](docs/只读兼容范围.md)。文档列出最终兼容目标与当前实现进度。
 
+当前源码支持物理文件在最后一个已分配子簇结束的 QEMU 扩展 L2 镜像。 [验证记录](reports/verification.md)
+
 ## 安装
 
 在已有 MoonBit 项目中添加依赖：
 
 ```sh
-moon add xlyyyyyy112/moon-qcow@0.1.3
+moon add xlyyyyyy112/moon-qcow@0.1.4
 ```
 
 随后在调用方 `moon.pkg` 中导入 `"xlyyyyyy112/moon-qcow" @qcow`。运行本仓库的命令行和示例时，先克隆仓库并更新依赖：

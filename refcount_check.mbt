@@ -120,7 +120,18 @@ pub fn Image::check_refcounts(
       } else {
         let host = entry & 0x00fffffffffffe00UL
         if host != 0UL {
-          self.source.check_range(host, cluster)
+          if !self.header.extended_l2() {
+            self.source.check_range(host, cluster)
+          } else {
+            let bitmap = integer(table, index.to_int() * width + 8, 8)
+            let mut allocated = bitmap & 0xffffffffUL
+            let mut end = 0UL
+            while allocated != 0UL {
+              end += cluster / 32UL
+              allocated = allocated >> 1
+            }
+            self.source.check_range(host, end)
+          }
           self.expect_cluster(expected, host)
         }
       }

@@ -271,6 +271,9 @@ pub fn Image::extent_at(
     }
     if external {
       self.payload_source().check_range(physical + inside, final_length)
+    } else if self.header.extended_l2() {
+      // QEMU may end the host file at the last allocated subcluster.
+      self.source.check_range(physical + inside, final_length)
     } else {
       self.source.check_range(physical, cluster)
     }

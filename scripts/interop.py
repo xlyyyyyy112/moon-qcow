@@ -104,6 +104,34 @@ def main():
             cases.append(test_image(directory, name, image, raw))
             checked = cli("check-refcounts", image)
             assert checked["ok"] and checked["complete"], checked
+        # A small QEMU write extends the host file only to the last
+        # allocated subcluster. The virtual disk still has its full size.
+        partial = directory / "extended-partial-tail.qcow2"
+        qemu("qemu-img", "create", "-f", "qcow2", "-o",
+             "extended_l2=on,cluster_size=65536", partial, "1M")
+        qemu("qemu-io", "-f", "qcow2", "-c", "write -P 45 2048 2048", partial)
+        assert partial.stat().st_size % 65536 == 4096
+        partial_raw = directory / "extended-partial-tail.raw"
+        qemu("qemu-img", "convert", "-O", "raw", partial, partial_raw)
+        proof = test_image(directory, "extended-partial-tail", partial, partial_raw)
+        check = cli("check-refcounts", partial)
+        assert check["ok"] and check["complete"], check
+        tracked = directory / "extended-incremental.qcow2"
+        qemu("qemu-img", "create", "-f", "qcow2", "-o",
+             "extended_l2=on,cluster_size=65536", tracked, "1M")
+        qemu("qemu-img", "bitmap", "--add", "-g", "2048", tracked, "changes")
+        qemu("qemu-io", "-f", "qcow2", "-c", "write -P 45 2048 2048", tracked)
+        dirty = cli("dirty", tracked, "changes")
+        assert dirty["ranges"] == [{"offset": "2048", "length": "2048"}], dirty
+        reconstructed = bytearray(partial_raw.stat().st_size)
+        for region in dirty["ranges"]:
+            offset, length = int(region["offset"]), int(region["length"])
+            payload = directory / f"increment-{offset}.raw"
+            cli("read", tracked, offset, length, payload)
+            reconstructed[offset:offset + length] = payload.read_bytes()
+        assert reconstructed == partial_raw.read_bytes()
+        proof["incremental_replay"] = True
+        cases.append(proof)
         for mode in ("off", "on"):
             name = "external-data-raw-" + mode
             image = directory / (name + ".qcow2")

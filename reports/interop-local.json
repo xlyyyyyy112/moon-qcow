@@ -72,6 +72,17 @@
       "audit": true
     },
     {
+      "name": "extended-partial-tail",
+      "bytes": 1048576,
+      "sha256": "646e11be3e0a2ff76c2687d6a689385e1e6c72c505565edfc4bd52c251ba6f47",
+      "compare": true,
+      "sparse_export": true,
+      "unaligned_reads": 4,
+      "resolved_map": true,
+      "audit": true,
+      "incremental_replay": true
+    },
+    {
       "name": "external-data-raw-off",
       "bytes": 8388608,
       "sha256": "4f85b8cb88154216ee23a102a5c37ea483c53dc306750ebec1c23cd9eec9c9b8",
@@ -153,7 +164,7 @@
       "read": true
     }
   ],
-  "image_cases": 17,
+  "image_cases": 18,
   "negative_checks": 10,
-  "elapsed_seconds": 72.047
+  "elapsed_seconds": 162.172
 }
