@@ -8,4 +8,6 @@ import {
 
 supported_targets = "native + js + wasm + wasm-gc"
 
-options("allow-experimental-packages": ["moonbitlang/core/compress/flate"])
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/compress/flate" ],
+)
