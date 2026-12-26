@@ -117,4 +117,4 @@ python scripts/count_lines.py
 
 本项目采用 Apache-2.0，独立依据 [QEMU QCOW2 格式规范](https://www.qemu.org/docs/master/interop/qcow2.html) 和 [持久化脏位图说明](https://www.qemu.org/docs/master/interop/bitmaps.html) 实现。未复制 QEMU 的 GPL 实现代码或文档正文。
 
-设计参考 [lima-vm/go-qcow2reader](https://github.com/lima-vm/go-qcow2reader) 的随机读取定位（Apache-2.0），不宣称与其全部功能等价。DEFLATE 解压复用 [moonbit-community/flate](https://github.com/moonbit-community/flate) 0.10.0，zstd 解压使用 [gaato/zstd](https://github.com/gaato/codecs.mbt) 0.5.0，均为 Apache-2.0；不将依赖代码计入本项目实现行数。QEMU 用于加密适配和互操作验证，不随库分发。
+设计参考 [lima-vm/go-qcow2reader](https://github.com/lima-vm/go-qcow2reader) 的随机读取定位（Apache-2.0）。DEFLATE 使用 MoonBit 核心库的实验性接口 `moonbitlang/core/compress/flate.inflate_prefix`，按簇大小限制输出并允许扇区尾部填充。zstd 使用 [gaato/zstd](https://github.com/gaato/codecs.mbt) 0.5.0（Apache-2.0）。QEMU 用于加密适配和互操作验证，不随库分发。
