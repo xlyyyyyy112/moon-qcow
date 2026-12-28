@@ -31,13 +31,15 @@ jobs:
         run: |
           curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash -s -- '1.0.0-rc3+59b6157b9'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - run: moonc -v 2>&1 | grep -F '1.0.0-rc3+59b6157b9'
       - name: Install MoonBit (Windows)
         if: runner.os == 'Windows'
+        env:
+          MOONBIT_INSTALL_VERSION: "1.0.0-rc3+59b6157b9"
         shell: pwsh
         run: |
           irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
           "$env:USERPROFILE\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - run: moonc -v 2>&1 | grep -F '1.0.0-rc3+59b6157b9'
       - run: moon version --all
       - name: Update Mooncakes registry
         run: moon update
